@@ -1,9 +1,12 @@
 import { clearToken, getToken } from "./auth.js";
 
-const API = "https://www.googleapis.com/drive/v3/files";
+const API = "https://www.googleapis.com/drive/v3";
 export const FOLDER = "application/vnd.google-apps.folder";
 export const SHORTCUT = "application/vnd.google-apps.shortcut";
-const FILE_FIELDS = "id,name,mimeType,resourceKey,capabilities(canCopy),shortcutDetails";
+const FILE_FIELDS = "id,name,mimeType,size,resourceKey,capabilities(canCopy),shortcutDetails";
+// Đánh dấu bản sao bằng ID nguồn, để lần chép sau nhận ra dù file đã được đổi tên.
+const COPIED_FROM = "copiedFrom";
+const COPY_FIELDS = "id,webViewLink,appProperties";
 const MAX_RETRIES = 5;
 
 export const CANNOT_COPY = "Chủ sở hữu không cho phép sao chép.";
@@ -68,7 +71,7 @@ async function call(path, { query, method = "GET", body, source, signal }) {
   }
 }
 
-const path = (id) => `/${encodeURIComponent(id)}`;
+const path = (id) => `/files/${encodeURIComponent(id)}`;
 
 export const getFile = (source, signal) =>
   call(path(source.id), { source, signal, query: { fields: FILE_FIELDS } });
@@ -95,7 +98,7 @@ async function list(source, filter, fields, signal) {
   const files = [];
   let pageToken;
   do {
-    const page = await call("", {
+    const page = await call("/files", {
       source,
       signal,
       query: {
@@ -116,19 +119,36 @@ async function list(source, filter, fields, signal) {
 export const listChildren = (source, signal) => list(source, "", FILE_FIELDS, signal);
 export const listFolders = (id) => list({ id }, ` and mimeType = '${FOLDER}'`, "id,name");
 
+/** Các bản sao đã có trong một thư mục, dạng Map từ ID nguồn sang { id, webViewLink }. */
+export async function listCopies(parent, signal) {
+  const items = await list({ id: parent }, "", COPY_FIELDS, signal);
+  return new Map(items.filter((i) => i.appProperties?.[COPIED_FROM]).map((i) => [i.appProperties[COPIED_FROM], i]));
+}
+
+export async function findCopy(sourceId, parent, signal) {
+  const filter = ` and appProperties has { key='${COPIED_FROM}' and value='${sourceId}' }`;
+  return (await list({ id: parent }, filter, COPY_FIELDS, signal))[0];
+}
+
+/** Số byte còn trống, hoặc null nếu tài khoản không giới hạn. */
+export async function getFreeSpace(signal) {
+  const { storageQuota } = await call("/about", { signal, query: { fields: "storageQuota" } });
+  return storageQuota.limit ? Math.max(0, storageQuota.limit - storageQuota.usage) : null;
+}
+
 export const copyFile = (source, name, parent, signal) =>
   call(`${path(source.id)}/copy`, {
     source,
     signal,
     method: "POST",
     query: { fields: "id,webViewLink" },
-    body: { name, parents: [parent] },
+    body: { name, parents: [parent], appProperties: { [COPIED_FROM]: source.id } },
   });
 
-export const createFolder = (name, parent, signal) =>
-  call("", {
+export const createFolder = (name, sourceId, parent, signal) =>
+  call("/files", {
     signal,
     method: "POST",
     query: { fields: "id,webViewLink" },
-    body: { name, mimeType: FOLDER, parents: [parent] },
+    body: { name, mimeType: FOLDER, parents: [parent], appProperties: { [COPIED_FROM]: sourceId } },
   });

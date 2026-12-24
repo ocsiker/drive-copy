@@ -9,8 +9,8 @@
   <h1>Chép vào Drive của tôi</h1>
 
   <form id="copy-form">
-    <label for="link">Link file hoặc thư mục được chia sẻ</label>
-    <input id="link" type="text" placeholder="https://drive.google.com/..." autocomplete="off" required>
+    <label for="link">Link file hoặc thư mục được chia sẻ, mỗi dòng một link</label>
+    <textarea id="link" rows="2" placeholder="https://drive.google.com/..." autocomplete="off" spellcheck="false" required></textarea>
 
     <div class="row">
       <span>Lưu vào: <strong id="destination"></strong></span>
@@ -25,9 +25,24 @@
       <button id="choose" type="button">Chọn thư mục này</button>
     </section>
 
-    <button id="copy" type="submit">Tạo bản sao</button>
+    <label class="check"><input id="skip-copied" type="checkbox" checked> Bỏ qua file đã chép trước đó</label>
+    <div class="actions">
+      <button id="copy" type="submit">Tạo bản sao</button>
+      <button id="show-preview" type="button" class="secondary">Xem trước và chọn file</button>
+    </div>
   </form>
   <p id="status" role="status"></p>
+
+  <section id="preview" aria-label="Xem trước" hidden>
+    <strong id="preview-title"></strong>
+    <p id="preview-size"></p>
+    <label class="check"><input id="select-all" type="checkbox"> Chọn tất cả</label>
+    <ul id="tree"></ul>
+    <div class="actions">
+      <button id="copy-selected" type="button"></button>
+      <button id="cancel-preview" type="button" class="secondary">Hủy</button>
+    </div>
+  </section>
 
   <section id="job" aria-label="Tiến trình" hidden>
     <div class="row">
@@ -39,13 +54,22 @@
     <ul id="current"></ul>
     <button id="stop" type="button">Ngừng</button>
     <p id="result"></p>
+    <ul id="results"></ul>
     <details id="failures" hidden>
       <summary></summary>
       <ul></ul>
     </details>
   </section>
 
-  <p id="shortcuts" class="hint"></p>
+  <details id="shortcuts">
+    <summary>Phím tắt</summary>
+    <label for="key-toggle">Mở hoặc đóng hộp thoại</label>
+    <input id="key-toggle" data-command="toggle-dialog" type="text" readonly placeholder="Chưa đặt">
+    <label for="key-stop">Ngừng chép</label>
+    <input id="key-stop" data-command="stop-copy" type="text" readonly placeholder="Chưa đặt">
+    <p class="hint">Bấm vào ô rồi nhấn tổ hợp phím bạn muốn. Nhấn Backspace để xóa.</p>
+    <p id="shortcuts-status" role="status"></p>
+  </details>
 
   <details id="setup">
     <summary>Cài đặt kết nối Google</summary>
@@ -58,6 +82,7 @@
     </form>
     <p id="setup-status" role="status"></p>
   </details>
+  <script src="combo.js"></script>
   <script type="module" src="dialog.js"></script>
 </body>
 </html>

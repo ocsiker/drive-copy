@@ -19,3 +19,15 @@ export function parseDriveLink(text) {
   if (!id || !ID.test(id)) return null;
   return { id, resourceKey: url.searchParams.get("resourcekey") };
 }
+
+/** Đọc nhiều link cách nhau bởi khoảng trắng hoặc xuống dòng, bỏ link trùng. */
+export function parseDriveLinks(text) {
+  const links = new Map();
+  const invalid = [];
+  for (const part of text.split(/\s+/).filter(Boolean)) {
+    const link = parseDriveLink(part);
+    if (link) links.set(link.id, link);
+    else invalid.push(part);
+  }
+  return { links: [...links.values()], invalid };
+}

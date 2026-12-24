@@ -1,14 +1,19 @@
 // Chạy trong mọi trang web: bắt phím tắt và hiện hộp thoại.
-// Chrome không cho đăng ký tổ hợp Ctrl+Alt qua chrome.commands, nên phải bắt phím ngay trong trang.
+// Bắt phím trong trang vì chrome.commands không nhận tổ hợp Ctrl+Alt.
 (() => {
   const PANEL_ID = "chep-vao-drive-panel";
-  const SHORTCUTS = { Period: "toggle-dialog", KeyS: "stop-copy" };
+  let shortcuts = {}; // Do người dùng tự đặt trong hộp thoại, ví dụ { "toggle-dialog": "Ctrl+Alt+KeyD" }.
+
+  chrome.storage.local.get("shortcuts").then((stored) => { shortcuts = stored.shortcuts ?? {}; });
+  chrome.storage.local.onChanged.addListener((changes) => {
+    if (changes.shortcuts) shortcuts = changes.shortcuts.newValue ?? {};
+  });
 
   window.addEventListener("keydown", (event) => {
     // isTrusted: trang web không tự giả phím được. runtime.id mất khi extension vừa được tải lại.
     if (!event.isTrusted || !chrome.runtime?.id) return;
-    if (!event.ctrlKey || !event.altKey || event.shiftKey || event.metaKey) return;
-    const type = SHORTCUTS[event.code];
+    const combo = comboOf(event);
+    const type = combo && Object.keys(shortcuts).find((name) => shortcuts[name] === combo);
     if (!type) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -35,7 +40,7 @@
       "box-shadow: 0 12px 40px rgb(0 0 0 / .4); z-index: 2147483647;";
 
     const frame = document.createElement("iframe");
-    frame.src = url;
+    frame.src = `${url}&page=${encodeURIComponent(location.href)}`; // Để điền sẵn link Drive đang mở.
     frame.title = "Chép vào Drive của tôi";
     frame.style.cssText = "width: 100%; height: 100%; border: 0; display: block;";
 

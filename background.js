@@ -1,4 +1,4 @@
-import { startCopy, stopCopy } from "./job.js";
+import { cancelPreview, copySelected, startCopy, stopCopy } from "./job.js";
 
 const DIALOG_URL = chrome.runtime.getURL("dialog.html");
 const READY_TIMEOUT_MS = 2000;
@@ -26,7 +26,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendToPanel(sender.tab.id, { type: "close-panel" }).catch(() => {});
       break;
     case "start-copy":
-      startCopy(message.link, message.destination);
+      startCopy(message.request);
+      break;
+    case "copy-selected":
+      copySelected(message.excluded);
+      break;
+    case "cancel-preview":
+      cancelPreview();
       break;
     case "stop-copy":
       stopCopy();
@@ -42,7 +48,7 @@ async function togglePanel(tabId, url) {
     return await sendToPanel(tabId, message);
   } catch {
     // Tab mở từ trước khi cài extension thì chưa có panel.js.
-    await chrome.scripting.executeScript({ target: { tabId }, files: ["panel.js"] });
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["combo.js", "panel.js"] });
     return sendToPanel(tabId, message);
   }
 }
@@ -55,7 +61,7 @@ async function showOnPage(tabId) {
     setTimeout(() => resolve(false), READY_TIMEOUT_MS);
   });
   try {
-    const opened = await togglePanel(tabId, `${DIALOG_URL}#${nonce}`);
+    const opened = await togglePanel(tabId, `${DIALOG_URL}#nonce=${nonce}`);
     if (!opened) return true;
     if (await ready) return true;
     await sendToPanel(tabId, { type: "close-panel" });
