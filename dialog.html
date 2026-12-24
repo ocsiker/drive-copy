@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Chép vào Drive của tôi</title>
+  <link rel="stylesheet" href="dialog.css">
+</head>
+<body>
+  <h1>Chép vào Drive của tôi</h1>
+
+  <form id="copy-form">
+    <label for="link">Link file hoặc thư mục được chia sẻ</label>
+    <input id="link" type="text" placeholder="https://drive.google.com/..." autocomplete="off" required>
+
+    <div class="row">
+      <span>Lưu vào: <strong id="destination"></strong></span>
+      <button id="change" type="button" class="plain" aria-expanded="false" aria-controls="picker">Đổi</button>
+    </div>
+    <section id="picker" aria-label="Chọn nơi lưu" hidden>
+      <div class="row">
+        <button id="up" type="button" class="plain">‹ Lên trên</button>
+        <strong id="picker-name"></strong>
+      </div>
+      <ul id="folders"></ul>
+      <button id="choose" type="button">Chọn thư mục này</button>
+    </section>
+
+    <button id="copy" type="submit">Tạo bản sao</button>
+  </form>
+  <p id="status" role="status"></p>
+
+  <section id="job" aria-label="Tiến trình" hidden>
+    <div class="row">
+      <strong id="job-title"></strong>
+      <span id="percent"></span>
+    </div>
+    <progress id="bar" aria-labelledby="job-title"></progress>
+    <p id="count"></p>
+    <ul id="current"></ul>
+    <button id="stop" type="button">Ngừng</button>
+    <p id="result"></p>
+    <details id="failures" hidden>
+      <summary></summary>
+      <ul></ul>
+    </details>
+  </section>
+
+  <p id="shortcuts" class="hint"></p>
+
+  <details id="setup">
+    <summary>Cài đặt kết nối Google</summary>
+    <form id="setup-form">
+      <label for="redirect">URI chuyển hướng (dán vào Google Cloud)</label>
+      <input id="redirect" type="text" readonly>
+      <label for="client-id">Client ID</label>
+      <input id="client-id" type="text" placeholder="....apps.googleusercontent.com" autocomplete="off" required>
+      <button type="submit">Lưu</button>
+    </form>
+    <p id="setup-status" role="status"></p>
+  </details>
+  <script type="module" src="dialog.js"></script>
+</body>
+</html>

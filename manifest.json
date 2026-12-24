@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Chép vào Drive của tôi",
+  "description": "Dán link Google Drive được chia sẻ để tạo bản sao thật của file hoặc thư mục trong Drive của bạn.",
+  "version": "0.2.2",
+  "minimum_chrome_version": "123",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyhH7P3UUAuoRnrPzfp/F1bifTLIaqEEwuAW8A5uyJoIsTiI8r/haq8/aWTFtZKRarod9HShU6gV4RePuGmMFfq8BRaT+b6FQyvsfjwldW9Pmh/vZYG6HKVgsHjwDGqYbpoZ6cHs/R2z2FPZalACDFFChJ3kHCrez6hRyv9RKx1gSFNYVTpnU1YXdIk4WTNWnvw2txsO13aNMnDyIFAC34ELgVT9IMeCHQg9n/w0k13GCHGFZKPaafIwRNElgsyqnvyRniXko+lsUp3pZnozl1iPt2t9YtJ8ASjEpZ72fwA55drtdPkBgAcK7rIdGXuxT3jWNby8lxFSjitAUuySZrQIDAQAB",
+  "permissions": [
+    "activeTab",
+    "identity",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Chép vào Drive của tôi"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dialog.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "panel.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
